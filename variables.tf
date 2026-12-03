@@ -69,11 +69,35 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.express_route_circuits : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.express_route_circuits : (
+        contains(["Basic", "Local", "Premium", "Standard"], v.sku.tier)
+      )
+    ])
+    error_message = "must be one of: Basic, Local, Premium, Standard"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.express_route_circuits : (
+        contains(["MeteredData", "UnlimitedData"], v.sku.family)
+      )
+    ])
+    error_message = "must be one of: MeteredData, UnlimitedData"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.express_route_circuits : (
         v.tags == null || (length(v.tags) <= 50)
       )
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 9 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
