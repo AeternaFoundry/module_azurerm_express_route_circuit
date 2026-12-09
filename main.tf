@@ -23,5 +23,15 @@ resource "azurerm_express_route_circuit" "express_route_circuits" {
     family = each.value.sku.family
     tier   = each.value.sku.tier
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 

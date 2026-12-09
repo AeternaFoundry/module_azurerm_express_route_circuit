@@ -11,8 +11,8 @@ Required:
 Optional:
     - allow_classic_operations
     - authorization_key
-    - authorization_key_key_vault_id (alternative to authorization_key - read from Key Vault instead)
-    - authorization_key_key_vault_secret_name (alternative to authorization_key - read from Key Vault instead)
+    - authorization_key_key_vault_id (with authorization_key_key_vault_secret_name, reads authorization_key from Key Vault instead)
+    - authorization_key_key_vault_secret_name (with authorization_key_key_vault_id, reads authorization_key from Key Vault instead)
     - bandwidth_in_gbps
     - bandwidth_in_mbps
     - express_route_port_id
@@ -20,6 +20,11 @@ Optional:
     - rate_limiting_enabled
     - service_provider_name
     - tags
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -41,6 +46,12 @@ EOT
       family = string
       tier   = string
     })
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
   validation {
     condition = alltrue([
