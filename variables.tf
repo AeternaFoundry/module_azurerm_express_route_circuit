@@ -56,6 +56,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.express_route_circuits : (
+        (v.authorization_key_key_vault_id == null) == (v.authorization_key_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both authorization_key_key_vault_id and authorization_key_key_vault_secret_name, or neither"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.express_route_circuits : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -88,10 +96,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.express_route_circuits : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.express_route_circuits : (
         contains(["Basic", "Local", "Premium", "Standard"], v.sku.tier)
       )
     ])
-    error_message = "must be one of: Basic, Local, Premium, Standard"
+    error_message = "must be one of: \"Basic\", \"Local\", \"Premium\", \"Standard\""
   }
   validation {
     condition = alltrue([
@@ -99,7 +115,15 @@ EOT
         contains(["MeteredData", "UnlimitedData"], v.sku.family)
       )
     ])
-    error_message = "must be one of: MeteredData, UnlimitedData"
+    error_message = "must be one of: \"MeteredData\", \"UnlimitedData\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.express_route_circuits : (
+        v.express_route_port_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.express_route_port_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -109,6 +133,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
